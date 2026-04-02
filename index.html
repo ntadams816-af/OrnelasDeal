@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deal Tracker · 3281 N. Zaragoza · El Paso, TX</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0c0f1a;
+    --surface:   #131724;
+    --card:      #1a1f30;
+    --border:    #252d42;
+    --border2:   #1e2538;
+    --muted:     #4a556e;
+    --subtle:    #6b7a96;
+    --body:      #9aaabe;
+    --text:      #d8e0ef;
+    --bright:    #f0f4ff;
+    --amber:     #f5a623;
+    --green:     #36d68b;
+    --blue:      #5eb8f5;
+    --purple:    #9b87f5;
+    --red:       #f07070;
+    --yellow:    #f5d020;
+    --teal:      #2dd4bf;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--body);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(160deg, #161b2e 0%, #0e1220 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 40px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--bright);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--subtle);
+    margin-top: 5px;
+  }
+
+  .status-badge {
+    background: rgba(54, 214, 139, 0.08);
+    border: 1px solid rgba(54, 214, 139, 0.25);
+    color: var(--green);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-top: 1px solid var(--border2);
+    margin-top: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 13px 22px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+    margin-bottom: -1px;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--bright);
+    border-bottom-color: var(--amber);
+  }
+
+  /* ── MAIN ── */
+  .main {
+    padding: 32px 40px 60px;
+    max-width: 1080px;
+  }
+
+  /* ── PANELS ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── KPI GRID ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr !important; }
+    .header { padding: 20px 20px 0; }
+    .main { padding: 20px 20px 60px; }
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--amber), transparent);
+  }
+
+  .kpi-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--bright);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--subtle);
+    margin-top: 4px;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 14px;
+    margin-top: 28px;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  /* ── UTILITY BAR ── */
+  .utility-bar {
+    background: #0f1e35;
+    border: 1px solid #1e3a5f;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .util-item-label {
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  .util-item-text {
+    font-size: 12px;
+    color: var(--subtle);
+    line-height: 1.4;
+  }
+
+  /* ── FLAG CARDS ── */
+  .flag-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .flag-grid { grid-template-columns: 1fr; }
+    .utility-bar { grid-template-columns: 1fr; }
+  }
+
+  .flag-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .flag-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    line-height: 1.2;
+  }
+
+  .flag-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 5px;
+  }
+
+  .flag-text {
+    font-size: 12px;
+    color: var(--subtle);
+    line-height: 1.5;
+  }
+
+  /* ── TIMELINE ── */
+  .timeline {
+    position: relative;
+    padding-left: 36px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 20px;
+    bottom: 20px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--border) 0%, transparent 100%);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 10px;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -30px;
+    top: 18px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .timeline-dot-inner {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .timeline-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .timeline-label { font-size: 14px; color: var(--text); }
+  .timeline-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--amber);
+    margin-top: 3px;
+  }
+  .timeline-note { font-size: 12px; color: var(--subtle); margin-top: 3px; }
+
+  .pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  /* ── DATA CARD ── */
+  .data-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+
+  .data-card-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    margin-bottom: 16px;
+  }
+
+  .data-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border2);
+    gap: 12px;
+  }
+
+  .data-row:last-child { border-bottom: none; }
+  .data-key { font-size: 12px; color: var(--subtle); flex-shrink: 0; }
+  .data-val { font-size: 12px; text-align: right; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* ── COST LIST ── */
+  .cost-item {
+    font-size: 12px;
+    color: var(--subtle);
+    padding: 4px 0 4px 10px;
+    line-height: 1.4;
+  }
+
+  .cost-section-label {
+    font-size: 11px;
+    font-weight: 500;
+    margin: 12px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cost-section-label:first-child { margin-top: 0; }
+
+  /* ── ADDENDUM ITEMS ── */
+  .addendum-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+  }
+
+  .addendum-item:hover { border-color: #3a4460; }
+
+  .section-num {
+    background: rgba(245,166,35,0.08);
+    border: 1px solid rgba(245,166,35,0.2);
+    color: var(--amber);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .addendum-title {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+
+  .addendum-detail {
+    font-size: 12px;
+    color: var(--subtle);
+    line-height: 1.6;
+  }
+
+  /* ── PARTY CARDS ── */
+  .party-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .party-grid { grid-template-columns: 1fr; }
+  }
+
+  .party-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-top-width: 3px;
+  }
+
+  .party-role {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 8px;
+  }
+
+  .party-name {
+    font-size: 15px;
+    color: var(--bright);
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+
+  .party-detail {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .party-note {
+    font-size: 11px;
+    color: var(--subtle);
+    line-height: 1.5;
+    padding-top: 10px;
+    border-top: 1px solid var(--border2);
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(12, 15, 26, 0.95);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border2);
+    padding: 10px 40px;
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    z-index: 99;
+  }
+
+  @media (max-width: 600px) {
+    .footer { flex-direction: column; gap: 2px; padding: 8px 20px; }
+  }
+
+
+  /* ── TIMELINE CHECKBOXES ── */
+  .tl-checkbox-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .tl-checkbox-wrap input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .tl-checkmark {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .tl-checkbox-wrap:hover .tl-checkmark {
+    border-color: #36d68b;
+    background: rgba(54,214,139,0.08);
+  }
+
+  .tl-checkbox-wrap input:checked + .tl-checkmark {
+    background: #36d68b;
+    border-color: #36d68b;
+  }
+
+  .tl-checkbox-wrap input:checked + .tl-checkmark::after {
+    content: "";
+    width: 5px;
+    height: 9px;
+    border: 2px solid #0c0f1a;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translateY(-1px);
+    display: block;
+  }
+
+  .tl-card-done {
+    border-color: rgba(54,214,139,0.2) !important;
+    opacity: 0.85;
+  }
+
+  .tl-label-strikethrough {
+    text-decoration: line-through;
+    color: var(--muted) !important;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-eyebrow">Deal Tracker &middot; El Paso County, Texas &middot; TXR-1802</div>
+      <div class="header-title">3281 N. Zaragoza</div>
+      <div class="header-sub">12.63 Acres &middot; Unimproved Commercial Land &middot; El Paso, TX</div>
+    </div>
+    <div class="status-badge">
+      <span class="status-dot"></span>
+      Under Contract
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('overview', this)">Overview</button>
+    <button class="tab-btn" onclick="switchTab('timeline', this)">Timeline</button>
+    <button class="tab-btn" onclick="switchTab('financials', this)">Financials</button>
+    <button class="tab-btn" onclick="switchTab('terms', this)">Key Terms</button>
+    <button class="tab-btn" onclick="switchTab('parties', this)">Parties</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ══ OVERVIEW ══ -->
+  <div id="panel-overview" class="panel active">
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Sales Price</div>
+        <div class="kpi-value">$3,987,862</div>
+        <div class="kpi-sub">All Cash · No Financing</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Price / Sq Ft</div>
+        <div class="kpi-value">$7.25</div>
+        <div class="kpi-sub">Subject to final survey</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Earnest Money</div>
+        <div class="kpi-value">$50,000</div>
+        <div class="kpi-sub">West Star Title · Anita Dominguez</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Feasibility Period</div>
+        <div class="kpi-value">90 Days</div>
+        <div class="kpi-sub">+30-day extension option available</div>
+      </div>
+    </div>
+
+    <!-- Utility Infrastructure -->
+    <div class="section-label">Utility Infrastructure (per exhibit)</div>
+    <div class="utility-bar">
+      <div>
+        <div class="util-item-label" style="color:#36d68b;">&#9679; Sewer</div>
+        <div class="util-item-text">24&quot; storm sewer &amp; 8&quot; sewer line along property. 1 manhole noted at NW corner.</div>
+      </div>
+      <div>
+        <div class="util-item-label" style="color:#5eb8f5;">&#9679; Water</div>
+        <div class="util-item-text">8&quot; domestic waterline + 8&quot; water lateral line running along south edge.</div>
+      </div>
+      <div>
+        <div class="util-item-label" style="color:#f5a623;">&#9679; Site Notes</div>
+        <div class="util-item-text">&plusmn;9.03 acres primary parcel. 2.27 acres SW corner previously sold. 1 lot shown in plan overlay.</div>
+      </div>
+    </div>
+
+    <!-- Critical Risk Flags -->
+    <div class="section-label">Critical Deal Points</div>
+    <div class="flag-grid">
+      <div class="flag-card" style="border:1px solid rgba(245,166,35,0.2); border-left:3px solid #f5a623;">
+        <div class="flag-icon">&#9888;&#65039;</div>
+        <div>
+          <div class="flag-title" style="color:#f5a623;">Use Restriction</div>
+          <div class="flag-text">No commercial retail use — ever. Covenant runs with the land, recorded in the Special Warranty Deed, binding all future owners and assigns in perpetuity.</div>
+        </div>
+      </div>
+      <div class="flag-card" style="border:1px solid rgba(155,135,245,0.2); border-left:3px solid #9b87f5;">
+        <div class="flag-icon">&#128203;</div>
+        <div>
+          <div class="flag-title" style="color:#9b87f5;">As-Is Purchase</div>
+          <div class="flag-text">Zero seller warranties of any kind. Material Facts &sect;19 deleted entirely. Buyer relies solely on own due diligence and investigation.</div>
+        </div>
+      </div>
+      <div class="flag-card" style="border:1px solid rgba(240,112,112,0.2); border-left:3px solid #f07070;">
+        <div class="flag-icon">&#128274;</div>
+        <div>
+          <div class="flag-title" style="color:#f07070;">Invasive Testing</div>
+          <div class="flag-text">Phase II, drilling, or cutting requires prior written Seller consent. $1M liability insurance required before any entry, naming Seller as additional insured.</div>
+        </div>
+      </div>
+      <div class="flag-card" style="border:1px solid rgba(54,214,139,0.2); border-left:3px solid #36d68b;">
+        <div class="flag-icon">&#9203;</div>
+        <div>
+          <div class="flag-title" style="color:#36d68b;">Specific Performance Window</div>
+          <div class="flag-text">If Seller defaults, Buyer must file suit for specific performance within 30 days of the missed closing date or forfeits that remedy and receives only the earnest money back.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Property Legal Description -->
+    <div class="section-label">Property Description</div>
+    <div class="data-card">
+      <div class="data-row">
+        <span class="data-key">Legal Description</span>
+        <span class="data-val" style="color:var(--text);">A 12.63 acre portion of Tract 1-B, Section 39, Block 79, Township 2 T&amp;P Railway Company Surveys, El Paso County, Texas</span>
+      </div>
+      <div class="data-row">
+        <span class="data-key">Address</span>
+        <span class="data-val" style="color:var(--text);">3281 N. Zaragoza, El Paso, TX</span>
+      </div>
+      <div class="data-row">
+        <span class="data-key">Acreage</span>
+        <span class="data-val" style="color:var(--text);">&plusmn;12.63 acres (subject to survey)</span>
+      </div>
+      <div class="data-row">
+        <span class="data-key">Price Adjustment</span>
+        <span class="data-val" style="color:var(--amber);">Adjusts at $7.25/sq ft of total area per final survey</span>
+      </div>
+      <div class="data-row">
+        <span class="data-key">Termination Threshold</span>
+        <span class="data-val" style="color:var(--red);">If price varies &gt;10%, either party may terminate within 3 days of survey</span>
+      </div>
+      <div class="data-row">
+        <span class="data-key">Deed Type</span>
+        <span class="data-val" style="color:var(--text);">Special Warranty Deed</span>
+      </div>
+      <div class="data-row">
+        <span class="data-key">Seller&apos;s Intent</span>
+        <span class="data-val" style="color:var(--text);">IRC §1031 Like-Kind Exchange</span>
+      </div>
+    </div>
+
+  </div><!-- /overview -->
+
+
+  <!-- ══ TIMELINE ══ -->
+  <div id="panel-timeline" class="panel">
+
+    <!-- Progress bar -->
+    <div style="margin-bottom:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div class="section-label" style="margin:0;">Contractual Milestones</div>
+        <div style="font-family:'DM Mono',monospace; font-size:11px; color:var(--subtle);">
+          <span id="progress-count">3</span> / <span id="progress-total">10</span> complete
+        </div>
+      </div>
+      <div style="height:4px; background:var(--border); border-radius:2px; overflow:hidden;">
+        <div id="progress-bar" style="height:100%; background:linear-gradient(90deg,#36d68b,#5eb8f5); border-radius:2px; transition:width 0.4s ease; width:30%;"></div>
+      </div>
+    </div>
+
+    <div class="timeline" id="timeline-list">
+
+      <!-- Item 0: Offer Expiration — locked done -->
+      <div class="timeline-item" id="tl-0">
+        <div class="timeline-dot tl-dot-0" style="background:rgba(54,214,139,0.15); border:2px solid #36d68b;">
+          <div class="timeline-dot-inner" style="background:#36d68b;"></div>
+        </div>
+        <div class="timeline-card tl-card-0" style="border-color:rgba(54,214,139,0.2);">
+          <div style="flex:1;">
+            <div class="timeline-label tl-label-0" style="color:var(--text);">Offer Expiration</div>
+            <div class="timeline-date">Dec 31, 2025</div>
+            <div class="timeline-note">Contract executed by both parties</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="pill tl-pill-0" style="background:rgba(54,214,139,0.1); color:#36d68b; border:1px solid rgba(54,214,139,0.2);">&#10003; Done</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 1: Effective Date — locked done -->
+      <div class="timeline-item" id="tl-1">
+        <div class="timeline-dot tl-dot-1" style="background:rgba(54,214,139,0.15); border:2px solid #36d68b;">
+          <div class="timeline-dot-inner" style="background:#36d68b;"></div>
+        </div>
+        <div class="timeline-card tl-card-1" style="border-color:rgba(54,214,139,0.2);">
+          <div style="flex:1;">
+            <div class="timeline-label tl-label-1" style="color:var(--text);">Effective Date</div>
+            <div class="timeline-date">Upon title company receipt</div>
+            <div class="timeline-note">All obligations commence from this date</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="pill tl-pill-1" style="background:rgba(54,214,139,0.1); color:#36d68b; border:1px solid rgba(54,214,139,0.2);">&#10003; Done</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 2: Earnest Money — locked done -->
+      <div class="timeline-item" id="tl-2">
+        <div class="timeline-dot tl-dot-2" style="background:rgba(54,214,139,0.15); border:2px solid #36d68b;">
+          <div class="timeline-dot-inner" style="background:#36d68b;"></div>
+        </div>
+        <div class="timeline-card tl-card-2" style="border-color:rgba(54,214,139,0.2);">
+          <div style="flex:1;">
+            <div class="timeline-label tl-label-2" style="color:var(--text);">Earnest Money Deposited</div>
+            <div class="timeline-date">3 days from effective date</div>
+            <div class="timeline-note">$50,000 to West Star Title &middot; Anita Dominguez</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="pill tl-pill-2" style="background:rgba(54,214,139,0.1); color:#36d68b; border:1px solid rgba(54,214,139,0.2);">&#10003; Done</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 3: Title Commitment -->
+      <div class="timeline-item" id="tl-3">
+        <div class="timeline-dot tl-dot-3" style="background:rgba(94,184,245,0.1); border:2px solid #5eb8f5;">
+          <div class="timeline-dot-inner" style="background:#5eb8f5;"></div>
+        </div>
+        <div class="timeline-card tl-card-3">
+          <div style="flex:1;">
+            <div class="timeline-label tl-label-3">Title Commitment Due</div>
+            <div class="timeline-date">10 days from effective date</div>
+            <div class="timeline-note">Seller furnishes commitment + legible copies of title exception documents</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="pill tl-pill-3" style="background:rgba(94,184,245,0.1); color:#5eb8f5; border:1px solid rgba(94,184,245,0.2);">Pending</span>
+            <label class="tl-checkbox-wrap" title="Mark complete">
+              <input type="checkbox" class="tl-cb" data-idx="3" onchange="toggleMilestone(3, this.checked)">
+              <span class="tl-checkmark"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 4: Survey Due -->
+      <div class="timeline-item" id="tl-4">
+        <div class="timeline-dot tl-dot-4" style="background:rgba(94,184,245,0.1); border:2px solid #5eb8f5;">
+          <div class="timeline-dot-inner" style="background:#5eb8f5;"></div>
+        </div>
+        <div class="timeline-card tl-card-4">
+          <div style="flex:1;">
+            <div class="timeline-label tl-label-4">Survey Due</div>
+            <div class="timeline-date">45 days from effective date</div>
+            <div class="timeline-note">Buyer obtains ALTA/NSPS or Cat 1A survey; Seller reimburses $5,000 at closing</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="pill tl-pill-4" style="background:rgba(94,184,245,0.1); color:#5eb8f5; border:1px solid rgba(94,184,245,0.2);">Pending</span>
+            <label class="tl-checkbox-wrap" title="Mark complete">
+              <input type="checkbox" class="tl-cb" data-idx="4" onchange="toggleMilestone(4, this.checked)">
+              <span class="tl-checkmark"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 5: Feasibility Extension Option -->
+      <div class="timeline-item" id="tl-5">
+        <div class="timeline-dot tl-dot-5" style="background:rgba(94,184,245,0.1); border:2px solid #5eb8f5;">
+          <div class="timeline-dot-inner" style="background:#5eb8f5;"></div>
+        </div>
+        <div class="timeline-card tl-card-5">
+          <div style="flex:1;">
+            <div class="timeline-label tl-label-5">Feasibility Extension Option</div>
+            <div class="timeline-date">Must exercise before Apr 19, 2026</div>
+            <div class="timeline-note">$25,000 additional EM extends feasibility 30 more days; non-refundable independent consideration</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="pill tl-pill-5" style="background:rgba(94,184,245,0.1); color:#5eb8f5; border:1px solid rgba(94,184,245,0.2);">Pending</span>
+            <label class="tl-checkbox-wrap" title="Mark complete">
+              <input type="checkbox" class="tl-cb" data-idx="5" onchange="toggleMilestone(5, this.checked)">
+              <span class="tl-checkmark"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 6: Feasibility Period Ends — ACTIVE -->
+      <div class="timeline-item" id="tl-6">
+        <div class="timeline-dot tl-dot-6" style="background:rgba(245,208,32,0.12); border:2px solid #f5d020;">
+          <div class="timeline-dot-inner" style="background:#f5d020;"></div>
+        </div>
+        <div class="timeline-card tl-card-6" style="border-color:rgba(245,208,32,0.25);">
+          <div style="flex:1;">
+            <div class="timeline-label tl-label-6" style="color:var(--yellow);">&#128197; Feasibility Period Ends</div>
+            <div class="timeline-date" style="color:#f5d020;">April 19, 2026</div>
+            <div class="timeline-note">Buyer may terminate for any reason up to this date; Seller retains $100 independent consideration</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="pill tl-pill-6" style="background:rgba(245,208,32,0.1); color:#f5d020; border:1px solid rgba(245,208,32,0.25);">Active</span>
+            <label class="tl-checkbox-wrap" title="Mark complete">
+              <input type="checkbox" class="tl-cb" data-idx="6" onchange="toggleMilestone(6, this.checked)">
+              <span class="tl-checkmark"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 7: Title Objection Deadline -->
+      <div class="timeline-item" id="tl-7">
+        <div class="timeline-dot tl-dot-7" style="background:rgba(94,184,245,0.1); border:2px solid #5eb8f5;">
+          <div class="timeline-dot-inner" style="background:#5eb8f5;"></div>
+        </div>
+        <div class="timeline-card tl-card-7">
+          <div style="flex:1;">
+            <div class="timeline-label tl-label-7">Title Objection Deadline</div>
+            <div class="timeline-date">10 days after receiving commitment</div>
+            <div class="timeline-note">Buyer's written objections to title exceptions; failure to object = waiver</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="pill tl-pill-7" style="background:rgba(94,184,245,0.1); color:#5eb8f5; border:1px solid rgba(94,184,245,0.2);">Pending</span>
+            <label class="tl-checkbox-wrap" title="Mark complete">
+              <input type="checkbox" class="tl-cb" data-idx="7" onchange="toggleMilestone(7, this.checked)">
+              <span class="tl-checkmark"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 8: Seller Cure Period -->
+      <div class="timeline-item" id="tl-8">
+        <div class="timeline-dot tl-dot-8" style="background:rgba(94,184,245,0.1); border:2px solid #5eb8f5;">
+          <div class="timeline-dot-inner" style="background:#5eb8f5;"></div>
+        </div>
+        <div class="timeline-card tl-card-8">
+          <div style="flex:1;">
+            <div class="timeline-label tl-label-8">Seller Cure Period</div>
+            <div class="timeline-date">15 days after receiving objections</div>
+            <div class="timeline-note">Seller may but is not obligated to cure; Buyer may terminate within 5 days if cure fails</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="pill tl-pill-8" style="background:rgba(94,184,245,0.1); color:#5eb8f5; border:1px solid rgba(94,184,245,0.2);">Pending</span>
+            <label class="tl-checkbox-wrap" title="Mark complete">
+              <input type="checkbox" class="tl-cb" data-idx="8" onchange="toggleMilestone(8, this.checked)">
+              <span class="tl-checkmark"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 9: Closing Date -->
+      <div class="timeline-item" id="tl-9">
+        <div class="timeline-dot tl-dot-9" style="background:rgba(148,163,184,0.1); border:2px solid #94a3b8;">
+          <div class="timeline-dot-inner" style="background:#94a3b8;"></div>
+        </div>
+        <div class="timeline-card tl-card-9">
+          <div style="flex:1;">
+            <div class="timeline-label tl-label-9">&#127942; Closing Date</div>
+            <div class="timeline-date">May 20, 2026</div>
+            <div class="timeline-note">Or 7 days after title objections are cured/waived, whichever is later</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="pill tl-pill-9" style="background:rgba(148,163,184,0.08); color:#94a3b8; border:1px solid rgba(148,163,184,0.15);">Target</span>
+            <label class="tl-checkbox-wrap" title="Mark complete">
+              <input type="checkbox" class="tl-cb" data-idx="9" onchange="toggleMilestone(9, this.checked)">
+              <span class="tl-checkmark"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /timeline -->
+
+
+  <!-- ══ FINANCIALS ══ -->
+  <div id="panel-financials" class="panel">
+    <div class="two-col">
+
+      <!-- Price Structure -->
+      <div class="data-card">
+        <div class="data-card-title">Price Structure</div>
+        <div class="data-row">
+          <span class="data-key">Sales Price</span>
+          <span class="data-val" style="color:var(--bright); font-family:'DM Serif Display',serif; font-size:15px;">$3,987,862</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Price Per Sq Ft</span>
+          <span class="data-val" style="color:var(--text);">$7.25 (total area)</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Financing</span>
+          <span class="data-val" style="color:var(--green);">All Cash</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Survey Adjustment</span>
+          <span class="data-val" style="color:var(--text);">Yes — price adjusts to actual acreage</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Variance Threshold</span>
+          <span class="data-val" style="color:var(--amber);">&gt;10% = termination right within 3 days</span>
+        </div>
+      </div>
+
+      <!-- Earnest Money -->
+      <div class="data-card">
+        <div class="data-card-title">Earnest Money</div>
+        <div class="data-row">
+          <span class="data-key">Initial Deposit</span>
+          <span class="data-val" style="color:var(--bright);">$50,000</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Independent Consideration</span>
+          <span class="data-val" style="color:var(--text);">$100 (non-refundable)</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Extension Deposit</span>
+          <span class="data-val" style="color:var(--text);">$25,000 (optional; non-refundable)</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Held By</span>
+          <span class="data-val" style="color:var(--blue);">West Star Title · Anita Dominguez</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Address</span>
+          <span class="data-val" style="color:var(--subtle);">601 N. Mesa, El Paso, TX 79901</span>
+        </div>
+      </div>
+
+      <!-- Broker Commissions -->
+      <div class="data-card">
+        <div class="data-card-title">Broker Commissions</div>
+        <div class="data-row">
+          <span class="data-key">Principal Broker (Noel Adams)</span>
+          <span class="data-val" style="color:var(--text);">Per separate agreement</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Cooperating Broker (CBRE)</span>
+          <span class="data-val" style="color:var(--bright);">3.0% of sales price</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">3% of $3,987,862 =</span>
+          <span class="data-val" style="color:var(--amber);">~$119,636</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">Paid By</span>
+          <span class="data-val" style="color:var(--text);">Seller, from proceeds at closing</span>
+        </div>
+        <div class="data-row">
+          <span class="data-key">County</span>
+          <span class="data-val" style="color:var(--text);">El Paso County, Texas</span>
+        </div>
+      </div>
+
+      <!-- Closing Cost Allocation -->
+      <div class="data-card">
+        <div class="data-card-title">Closing Cost Allocation</div>
+        <div class="cost-section-label" style="color:var(--red);">
+          <span style="width:10px; height:10px; border-radius:2px; background:var(--red); opacity:0.5; display:inline-block;"></span>
+          Seller Pays
+        </div>
+        <div class="cost-item" style="border-left:2px solid rgba(240,112,112,0.3); margin-bottom:2px;">Deed preparation</div>
+        <div class="cost-item" style="border-left:2px solid rgba(240,112,112,0.3); margin-bottom:2px;">Owner&apos;s title policy premium</div>
+        <div class="cost-item" style="border-left:2px solid rgba(240,112,112,0.3); margin-bottom:2px;">Releases of existing liens</div>
+        <div class="cost-item" style="border-left:2px solid rgba(240,112,112,0.3); margin-bottom:2px;">½ escrow fee</div>
+        <div class="cost-item" style="border-left:2px solid rgba(240,112,112,0.3);">Survey reimbursement ($5,000)</div>
+
+        <div class="cost-section-label" style="color:var(--blue);">
+          <span style="width:10px; height:10px; border-radius:2px; background:var(--blue); opacity:0.5; display:inline-block;"></span>
+          Buyer Pays
+        </div>
+        <div class="cost-item" style="border-left:2px solid rgba(94,184,245,0.3); margin-bottom:2px;">Recording fees (deed &amp; deed of trust)</div>
+        <div class="cost-item" style="border-left:2px solid rgba(94,184,245,0.3); margin-bottom:2px;">½ escrow fee</div>
+        <div class="cost-item" style="border-left:2px solid rgba(94,184,245,0.3);">Flood insurance (if required by lender)</div>
+      </div>
+
+    </div>
+  </div><!-- /financials -->
+
+
+  <!-- ══ KEY TERMS ══ -->
+  <div id="panel-terms" class="panel">
+    <div class="section-label">First Addendum &mdash; Modified &amp; Special Provisions</div>
+
+    <div class="addendum-item">
+      <span class="section-num">&sect;1</span>
+      <div>
+        <div class="addendum-title">As-Is Sale — No Seller Warranties</div>
+        <div class="addendum-detail">Property conveyed "as is and with all faults." Seller makes no representations or warranties — express, implied, or by operation of law — including condition, merchantability, habitability, fitness for a particular use, profitability, or marketability. Provision survives closing indefinitely and does not merge into the deed.</div>
+      </div>
+    </div>
+
+    <div class="addendum-item">
+      <span class="section-num">&sect;2</span>
+      <div>
+        <div class="addendum-title">Use Restriction — No Commercial Retail, Ever</div>
+        <div class="addendum-detail">The Property may never be used, operated, leased, sold, or otherwise utilized for any commercial retail center, multi-tenant retail shopping center, strip center, or stand-alone retail pad building. This restriction is a covenant running with the land, recorded in the Special Warranty Deed, binding upon Buyer and all successors and assigns in perpetuity. Seller may enforce by injunction or specific performance without proving irreparable harm.</div>
+      </div>
+    </div>
+
+    <div class="addendum-item">
+      <span class="section-num">&sect;3</span>
+      <div>
+        <div class="addendum-title">Invasive Testing Controls</div>
+        <div class="addendum-detail">No Phase II environmental, drilling, cutting, or physically altering actions permitted without prior written Seller consent (Seller&apos;s sole discretion). Any request must specify nature, purpose, and scope. Before any entry, Buyer must provide a certificate of liability insurance for $1,000,000+ per occurrence naming Seller as additional insured. Buyer indemnifies Seller for all losses arising from entry or activities on Property.</div>
+      </div>
+    </div>
+
+    <div class="addendum-item">
+      <span class="section-num">&sect;4</span>
+      <div>
+        <div class="addendum-title">Property Information — Seller Materials Disclaimer</div>
+        <div class="addendum-detail">Seller delivers available studies and reports within 10 days of effective date, but provides zero warranties as to accuracy or completeness. Seller Materials may include internal/preliminary items. Buyer must rely solely on its own independent investigation. Buyer releases all claims against Seller related to Seller Materials.</div>
+      </div>
+    </div>
+
+    <div class="addendum-item">
+      <span class="section-num">&sect;5</span>
+      <div>
+        <div class="addendum-title">Confidentiality</div>
+        <div class="addendum-detail">All contract terms strictly confidential. Neither party may disclose to any third party except employees, agents, lenders, investors, or consultants with a bona fide need and comparable confidentiality obligations. Due Diligence Materials may only be used to evaluate the acquisition of this Property.</div>
+      </div>
+    </div>
+
+    <div class="addendum-item">
+      <span class="section-num">&sect;6</span>
+      <div>
+        <div class="addendum-title">Seller Default &amp; Specific Performance Deadline</div>
+        <div class="addendum-detail">If Seller defaults, Buyer must file suit for specific performance in a court with jurisdiction within 30 days of the date closing was to have occurred, or Buyer is deemed to have elected to receive only the earnest money back. Seller is not required to upgrade the property, post a bond, or obtain government approvals in connection with any specific performance action (except paying off any deed-of-trust loan).</div>
+      </div>
+    </div>
+
+    <div class="addendum-item">
+      <span class="section-num">&sect;7</span>
+      <div>
+        <div class="addendum-title">No Waiver Without Writing</div>
+        <div class="addendum-detail">No waiver of any right is effective unless in writing and signed by the party against whom enforcement is sought. No waiver of one breach constitutes a waiver of any future breach.</div>
+      </div>
+    </div>
+
+    <div class="addendum-item">
+      <span class="section-num">&sect;8</span>
+      <div>
+        <div class="addendum-title">Material Facts &sect;19 — Deleted in Entirety</div>
+        <div class="addendum-detail">The standard Texas REALTORS&reg; seller disclosure of material facts paragraph has been removed from the contract entirely. Buyer has no recourse against Seller for undisclosed material conditions.</div>
+      </div>
+    </div>
+
+    <div class="addendum-item">
+      <span class="section-num">&sect;9</span>
+      <div>
+        <div class="addendum-title">Assignment Restrictions</div>
+        <div class="addendum-detail">Buyer may not assign without Seller&apos;s prior written consent, except to an entity under common control with Buyer (with 5 business days&apos; written notice to Seller). Any permitted assignment does not relieve Buyer of liability; Buyer remains jointly and severally liable with the assignee for all obligations.</div>
+      </div>
+    </div>
+
+    <div class="addendum-item">
+      <span class="section-num">&sect;10</span>
+      <div>
+        <div class="addendum-title">IRC §1031 Like-Kind Exchange</div>
+        <div class="addendum-detail">Seller intends to complete this transaction as part of a like-kind exchange under Section 1031 of the Internal Revenue Code. All costs of the contemplated exchange are borne by Seller. Buyer agrees to cooperate in good faith to facilitate the exchange without incurring additional expense or liability.</div>
+      </div>
+    </div>
+
+  </div><!-- /terms -->
+
+
+  <!-- ══ PARTIES ══ -->
+  <div id="panel-parties" class="panel">
+    <div class="section-label">Deal Participants</div>
+    <div class="party-grid">
+
+      <div class="party-card" style="border-top-color:#f5a623;">
+        <div class="party-role" style="color:#f5a623;">Seller</div>
+        <div class="party-name">River Oaks Properties, Ltd.</div>
+        <div class="party-detail">Texas Limited Partnership</div>
+        <div class="party-note">Executed by River Oaks Asset Management, Inc. as General Partner &middot; Adam Z. Frank, President &middot; 5678 N. Mesa, El Paso, TX 79912 &middot; (915)225-5700 &middot; <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="450b040104081605170a1500091504160a6b060a08">[email&#160;protected]</a></div>
+      </div>
+
+      <div class="party-card" style="border-top-color:#36d68b;">
+        <div class="party-role" style="color:#36d68b;">Buyer</div>
+        <div class="party-name">Cesar Ornelas</div>
+        <div class="party-detail">Individual Purchaser</div>
+        <div class="party-note">6044 Gateway East, Floor 2, El Paso, TX 79905 &middot; Assignment to affiliated entity permitted with 5-day notice; Buyer remains jointly &amp; severally liable.</div>
+      </div>
+
+      <div class="party-card" style="border-top-color:#9b87f5;">
+        <div class="party-role" style="color:#9b87f5;">Principal Broker</div>
+        <div class="party-name">Noel Adams</div>
+        <div class="party-detail">Represents Seller Only</div>
+        <div class="party-note">River Oaks Properties &middot; 5678 N. Mesa, El Paso, TX 79912 &middot; (915)223-5700 &middot; <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ed838c898c809ead9f829d88819d8c9e82c38e8280">[email&#160;protected]</a> &middot; Commission per separate written agreement with Seller.</div>
+      </div>
+
+      <div class="party-card" style="border-top-color:#5eb8f5;">
+        <div class="party-role" style="color:#5eb8f5;">Cooperating Broker</div>
+        <div class="party-name">CBRE &mdash; Tina Wolfe</div>
+        <div class="party-detail">Represents Buyer</div>
+        <div class="party-note">(915)585-3883 &middot; <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="02566b6c632c556d6e646742616070672c616d6f">[email&#160;protected]</a> &middot; Fee: 3.0% of sales price (~$119,636) paid by Seller from proceeds at closing in El Paso County.</div>
+      </div>
+
+      <div class="party-card" style="border-top-color:#f07070;">
+        <div class="party-role" style="color:#f07070;">Seller&apos;s Attorney</div>
+        <div class="party-name">M. Ryan Hoover</div>
+        <div class="party-detail">General Counsel, River Oaks Properties</div>
+        <div class="party-note">5678 N. Mesa, El Paso, TX 79912 &middot; <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="14667c7b7b62716654667b6471786475677b3a777b79">[email&#160;protected]</a> &middot; Receives copies of all documents from title company sent to Seller AND all documents Buyer sends to Seller.</div>
+      </div>
+
+      <div class="party-card" style="border-top-color:#f5d020;">
+        <div class="party-role" style="color:#f5d020;">Title &amp; Escrow</div>
+        <div class="party-name">West Star Title</div>
+        <div class="party-detail">Closer: Anita Dominguez</div>
+        <div class="party-note">601 N. Mesa, El Paso, TX 79901 &middot; Holds $50,000 earnest money &middot; Issues Owner&apos;s Policy of Title Insurance at Seller&apos;s expense &middot; Pays broker commissions from Seller proceeds at closing.</div>
+      </div>
+
+    </div>
+  </div><!-- /parties -->
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>TXR-1802 &middot; DocuSign ID: C54AA434-EC1A-4283-AF29-B1F20CC26EC7</span>
+  <span>Prepared by Jim Payne, CPA, CCIM &middot; (915)820-5555 &middot; El Paso, TX</span>
+</div>
+
+<script>
+  // Tab switching
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Timeline checkbox state — indices 0-2 are locked as done
+  const LOCKED_DONE = [0, 1, 2];
+  const TOTAL = 10;
+  let completed = new Set([0, 1, 2]);
+
+  // Restore from localStorage
+  try {
+    const saved = JSON.parse(localStorage.getItem('tl-completed') || '[]');
+    saved.forEach(i => completed.add(i));
+  } catch(e) {}
+
+  function updateProgressBar() {
+    const count = completed.size;
+    document.getElementById('progress-count').textContent = count;
+    document.getElementById('progress-total').textContent = TOTAL;
+    document.getElementById('progress-bar').style.width = Math.round((count / TOTAL) * 100) + '%';
+  }
+
+  function applyState(idx, done) {
+    const dot = document.querySelector('.tl-dot-' + idx);
+    const card = document.querySelector('.tl-card-' + idx);
+    const pill = document.querySelector('.tl-pill-' + idx);
+    const label = document.querySelector('.tl-label-' + idx);
+    const cb = document.querySelector('[data-idx="' + idx + '"]');
+
+    if (done) {
+      if (dot) { dot.style.background = 'rgba(54,214,139,0.15)'; dot.style.borderColor = '#36d68b'; dot.querySelector('.timeline-dot-inner').style.background = '#36d68b'; }
+      if (card) card.classList.add('tl-card-done');
+      if (pill) { pill.style.background = 'rgba(54,214,139,0.1)'; pill.style.color = '#36d68b'; pill.style.borderColor = 'rgba(54,214,139,0.2)'; pill.innerHTML = '&#10003; Done'; }
+      if (label) label.classList.add('tl-label-strikethrough');
+      if (cb) cb.checked = true;
+    } else {
+      const isActive = idx === 6;
+      const isFuture = idx === 9;
+      const dotColor = isActive ? '#f5d020' : isFuture ? '#94a3b8' : '#5eb8f5';
+      const pillBg = isActive ? 'rgba(245,208,32,0.1)' : isFuture ? 'rgba(148,163,184,0.08)' : 'rgba(94,184,245,0.1)';
+      const pillText = isActive ? 'Active' : isFuture ? 'Target' : 'Pending';
+
+      if (dot) { dot.style.borderColor = dotColor; dot.querySelector('.timeline-dot-inner').style.background = dotColor; }
+      if (card) { card.classList.remove('tl-card-done'); card.style.borderColor = ''; }
+      if (pill) { pill.style.background = pillBg; pill.style.color = dotColor; pill.style.borderColor = ''; pill.innerHTML = pillText; }
+      if (label) label.classList.remove('tl-label-strikethrough');
+      if (cb) cb.checked = false;
+    }
+  }
+
+  function toggleMilestone(idx, checked) {
+    if (LOCKED_DONE.includes(idx)) return;
+    if (checked) {
+      completed.add(idx);
+    } else {
+      completed.delete(idx);
+    }
+    applyState(idx, checked);
+    updateProgressBar();
+    try { localStorage.setItem('tl-completed', JSON.stringify([...completed])); } catch(e) {}
+  }
+
+  // Initialize on load
+  window.addEventListener('DOMContentLoaded', function() {
+    for (let i = 0; i < TOTAL; i++) {
+      applyState(i, completed.has(i));
+    }
+    updateProgressBar();
+  });
+</script>
+</body>
+</html>
